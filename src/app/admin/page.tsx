@@ -145,7 +145,7 @@ function AdminDashboardInner() {
         <ShieldCheck className="mx-auto h-10 w-10 text-indigo-600" />
         <h1 className="mt-3 text-xl font-bold text-slate-900">Club Admin Access Required</h1>
         <p className="mt-1.5 text-sm text-slate-600">
-          Switch to the seeded Club Admin account (Ananya Rao) to manage events, check-in desks,
+          Switch to the seeded Club Admin account (Club Organizer) to manage events, check-in desks,
           waitlist overrides, and the Concurrency Lab.
         </p>
         <div className="mt-5 flex flex-col gap-2">
@@ -153,7 +153,7 @@ function AdminDashboardInner() {
             type="button"
             onClick={async () => {
               await loginWithUserId(DEMO_ADMIN_ID);
-              showToast("Switched to Ananya Rao (Club Admin)", "success");
+              showToast("Switched to Club Organizer (DEMO-A01)", "success");
             }}
             className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700"
           >

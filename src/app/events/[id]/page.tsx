@@ -77,24 +77,33 @@ export default function EventDetailPage() {
 
   const handleRegister = async () => {
     if (!user) return requireLoginRedirect();
+    if (actionBusy || isRegistered) return;
     setActionBusy(true);
     try {
       const res = await fetch(`/api/events/${eventId}/register`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         showToast(data?.error?.message ?? "Registration failed.", "error");
+        if (data?.error?.code === "ALREADY_REGISTERED") {
+          await loadDetail();
+        }
         return;
       }
-      if (data.registration.status === "confirmed") {
+      if (data?.registration?.status === "confirmed") {
         showToast(
           `Seat CONFIRMED! Check-in code: ${data.registration.check_in_code}`,
           "success"
         );
-      } else {
+      } else if (
+        data?.registration?.status === "waitlisted" &&
+        data.waitlist_position != null
+      ) {
         showToast(
           `Event full — you are #${data.waitlist_position} on the waitlist.`,
           "info"
         );
+      } else {
+        showToast("Registration updated.", "success");
       }
       await Promise.all([loadDetail(), refreshAuth()]);
     } finally {
@@ -277,56 +286,60 @@ export default function EventDetailPage() {
       </div>
 
       {/* Main Event Header */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+          <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200">
             {event.club_name}
           </span>
           <StatusBadge status={event.status} />
-          <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+          <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
             {isTeamEvent
               ? `Teams: ${event.team_size_min}–${event.team_size_max} members`
               : "Solo Event"}
           </span>
         </div>
 
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
           {event.title}
         </h1>
-        <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">
+        <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-300">
           {event.description}
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex items-start gap-2.5 rounded-2xl bg-slate-50 p-3.5">
-            <CalendarDays className="mt-0.5 h-4 w-4 text-indigo-600" />
+          <div className="flex items-start gap-2.5 rounded-2xl bg-[#FAF8F5] p-3.5 dark:bg-stone-800/70">
+            <CalendarDays className="mt-0.5 h-4 w-4 text-teal-600 dark:text-teal-400" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-400">
                 Event Time
               </p>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                 {formatDateTime(event.event_time)}
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5 rounded-2xl bg-slate-50 p-3.5">
-            <MapPin className="mt-0.5 h-4 w-4 text-indigo-600" />
+          <div className="flex items-start gap-2.5 rounded-2xl bg-[#FAF8F5] p-3.5 dark:bg-stone-800/70">
+            <MapPin className="mt-0.5 h-4 w-4 text-teal-600 dark:text-teal-400" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-400">
                 Venue
               </p>
-              <p className="text-sm font-semibold text-slate-900">{event.venue}</p>
+              <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                {event.venue}
+              </p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5 rounded-2xl bg-slate-50 p-3.5">
-            <Clock className="mt-0.5 h-4 w-4 text-indigo-600" />
+          <div className="flex items-start gap-2.5 rounded-2xl bg-[#FAF8F5] p-3.5 dark:bg-stone-800/70">
+            <Clock className="mt-0.5 h-4 w-4 text-teal-600 dark:text-teal-400" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-400">
                 Deadline
               </p>
               <p
                 className={`text-sm font-semibold ${
-                  deadlinePassed ? "text-rose-600" : "text-slate-900"
+                  deadlinePassed
+                    ? "text-rose-600 dark:text-rose-400"
+                    : "text-stone-900 dark:text-stone-100"
                 }`}
               >
                 {formatDateTime(event.registration_deadline)}
@@ -336,30 +349,30 @@ export default function EventDetailPage() {
         </div>
 
         {/* Live Seat Bar & Action Area */}
-        <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 md:flex-row md:items-center md:justify-between">
+        <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-stone-200 bg-[#FAF8F5] p-5 md:flex-row md:items-center md:justify-between dark:border-stone-700 dark:bg-stone-800/70">
           <div className="flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
               <span>
                 {event.registered_count} / {event.max_capacity} confirmed seats
               </span>
               {event.waitlist_count > 0 ? (
-                <span className="text-xs font-semibold text-amber-700">
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                   {event.waitlist_count} waiting in FIFO queue
                 </span>
               ) : (
-                <span className="text-xs font-semibold text-emerald-700">
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   {seatsLeft} {seatsLeft === 1 ? "seat" : "seats"} available
                 </span>
               )}
             </div>
-            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
               <div
                 className={`h-full rounded-full transition-all ${
                   seatsLeft === 0
                     ? "bg-amber-500"
                     : seatsLeft === 1
                     ? "bg-rose-500"
-                    : "bg-indigo-600"
+                    : "bg-teal-600"
                 }`}
                 style={{ width: `${fillPct}%` }}
               />
@@ -372,7 +385,7 @@ export default function EventDetailPage() {
                 type="button"
                 disabled={actionBusy || event.status === "closed" || deadlinePassed}
                 onClick={handleRegister}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-stone-300"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-stone-300 dark:disabled:bg-stone-700 dark:disabled:text-stone-400"
               >
                 {actionBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {event.status === "closed"
@@ -385,6 +398,9 @@ export default function EventDetailPage() {
               </button>
             ) : (
               <>
+                <span className="inline-flex min-h-[46px] items-center rounded-xl border border-stone-200 bg-white px-4 text-xs font-bold text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300">
+                  Already Registered
+                </span>
                 {(myReg.status === "confirmed" || myReg.status === "checked_in") && (
                   <>
                     <button
@@ -407,10 +423,10 @@ export default function EventDetailPage() {
                           checkInCode: myReg.check_in_code,
                         })
                       }
-                      className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                      className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 text-xs font-semibold text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
                       title="Download .ics calendar invite"
                     >
-                      <CalendarPlus className="h-4 w-4 text-teal-600" />
+                      <CalendarPlus className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                       Add to Calendar
                     </button>
                   </>
@@ -420,7 +436,7 @@ export default function EventDetailPage() {
                     type="button"
                     disabled={actionBusy}
                     onClick={handleCancel}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-900 dark:bg-stone-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
                   >
                     <XCircle className="h-4 w-4" />
                     Cancel
@@ -436,10 +452,10 @@ export default function EventDetailPage() {
           <div
             className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 ${
               myReg.status === "waitlisted"
-                ? "border-amber-200 bg-amber-50 text-amber-900"
+                ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
                 : myReg.status === "checked_in"
-                ? "border-indigo-200 bg-indigo-50 text-indigo-900"
-                : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                ? "border-teal-200 bg-teal-50 text-teal-900 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200"
+                : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
             }`}
           >
             <div className="space-y-0.5">
@@ -482,20 +498,20 @@ export default function EventDetailPage() {
                     One team per student per event.
                   </p>
                 </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-600 dark:bg-stone-800 dark:text-stone-300">
                   {teams.length} {teams.length === 1 ? "team" : "teams"} formed
                 </span>
               </div>
 
               {!isRegistered ? (
-                <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-600">
+                <div className="mt-4 rounded-2xl border border-dashed border-stone-300 bg-[#FAF8F5] p-5 text-center text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-800/60 dark:text-stone-300">
                   Register for this event first to create a team or join one with a 6-character invite code.
                 </div>
               ) : event.my_team ? (
-                <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
+                <div className="mt-4 rounded-2xl border border-teal-200 bg-teal-50/40 p-5 dark:border-teal-800 dark:bg-teal-950/30">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                         Your Team
                       </p>
                       <h3 className="mt-0.5 text-xl font-extrabold text-slate-900">
@@ -671,17 +687,17 @@ export default function EventDetailPage() {
 
         {/* Right col: Pinned Event Announcements */}
         <aside className="space-y-4">
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Megaphone className="h-4 w-4 text-indigo-600" />
+          <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900">
+            <h2 className="flex items-center gap-2 text-base font-bold text-stone-900 dark:text-stone-100">
+              <Megaphone className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               Announcements Feed
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
               No buried WhatsApp messages — every update hits all registered attendees.
             </p>
 
             {announcements.length === 0 ? (
-              <div className="mt-4 rounded-xl bg-slate-50 p-5 text-center text-xs text-slate-500">
+              <div className="mt-4 rounded-xl bg-[#FAF8F5] p-5 text-center text-xs text-stone-500 dark:bg-stone-800/70 dark:text-stone-400">
                 No announcements posted yet.
               </div>
             ) : (
@@ -689,13 +705,17 @@ export default function EventDetailPage() {
                 {announcements.map((a) => (
                   <article
                     key={a.id}
-                    className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5"
+                    className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] p-3.5 dark:border-stone-700 dark:bg-stone-800/70"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{a.title}</h3>
+                      <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                        {a.title}
+                      </h3>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{a.message}</p>
-                    <p className="mt-2 text-[11px] font-medium text-slate-400">
+                    <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                      {a.message}
+                    </p>
+                    <p className="mt-2 text-[11px] font-medium text-stone-400 dark:text-stone-400">
                       {a.author_name} · {formatRelativeTime(a.created_at)}
                     </p>
                   </article>

@@ -4,15 +4,15 @@
 -- =============================================================================
 
 -- 1. Fictional Users (2 Club Admins, 6 Students)
-INSERT INTO users (id, name, email, roll_no, role, club_affiliation) VALUES
-  ('11111111-1111-4111-8111-111111111101', 'Ananya Rao',     'ananya.rao@campus.edu',     'CS22B001', 'club_admin', 'Lambda Tech Club'),
-  ('11111111-1111-4111-8111-111111111102', 'Vikram Menon',   'vikram.menon@campus.edu',   'EE22B014', 'club_admin', 'Robotics & Aero Society'),
-  ('11111111-1111-4111-8111-111111111103', 'Aarav Sharma',   'aarav.sharma@campus.edu',   'CS24B104', 'student',    NULL),
-  ('11111111-1111-4111-8111-111111111104', 'Priya Nair',     'priya.nair@campus.edu',     'CS24B118', 'student',    NULL),
-  ('11111111-1111-4111-8111-111111111105', 'Rohan Verma',    'rohan.verma@campus.edu',    'ME23B042', 'student',    NULL),
-  ('11111111-1111-4111-8111-111111111106', 'Meera Iyer',     'meera.iyer@campus.edu',     'AI24B009', 'student',    NULL),
-  ('11111111-1111-4111-8111-111111111107', 'Kabir Das',      'kabir.das@campus.edu',      'DS23B077', 'student',    NULL),
-  ('11111111-1111-4111-8111-111111111108', 'Diya Kulkarni',  'diya.kulkarni@campus.edu',  'CE24B051', 'student',    NULL)
+INSERT INTO users (id, name, email, roll_no, role, gender, club_affiliation) VALUES
+  ('11111111-1111-4111-8111-111111111101', 'Club Organizer',   'organizer@campus.edu',      'DEMO-A01', 'club_admin', 'Prefer not to say', 'Lambda Tech Club'),
+  ('11111111-1111-4111-8111-111111111102', 'Robotics Lead',    'robotics.lead@campus.edu',  'DEMO-A02', 'club_admin', 'Prefer not to say', 'Robotics & Aero Society'),
+  ('11111111-1111-4111-8111-111111111103', 'Demo Student',     'demo.student@campus.edu',   'DEMO-S01', 'student',    'Prefer not to say', NULL),
+  ('11111111-1111-4111-8111-111111111104', 'Kairo Vega',       'kairo.vega@campus.edu',     'DEMO-S02', 'student',    'Non-binary',        NULL),
+  ('11111111-1111-4111-8111-111111111105', 'Niva Solis',       'niva.solis@campus.edu',     'DEMO-S03', 'student',    'Female',            NULL),
+  ('11111111-1111-4111-8111-111111111106', 'Taro Vance',       'taro.vance@campus.edu',     'DEMO-S04', 'student',    'Male',              NULL),
+  ('11111111-1111-4111-8111-111111111107', 'Sample Member 1',  'member1@campus.edu',        'DEMO-S05', 'student',    'Male',              NULL),
+  ('11111111-1111-4111-8111-111111111108', 'Sample Member 2',  'member2@campus.edu',        'DEMO-S06', 'student',    'Female',            NULL)
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Five Realistic Campus Events
@@ -85,23 +85,23 @@ ON CONFLICT (id) DO NOTHING;
 
 -- 4. Sample Registrations
 INSERT INTO registrations (id, event_id, user_id, team_id, status, check_in_code, checked_in_at, created_at) VALUES
-  -- Event 1: Lambda Overnight Buildathon (3 confirmed, Aarav + Priya in ByteBuilders, Rohan solo looking for team)
+  -- Event 1: Lambda Overnight Buildathon (3 confirmed, Demo Student + Kairo in ByteBuilders, Niva solo looking for team)
   ('44444444-4444-4444-8444-444444444401', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111103', '33333333-3333-4333-8333-333333333301', 'confirmed',  '482910', NULL, now() - interval '6 hours'),
   ('44444444-4444-4444-8444-444444444402', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111104', '33333333-3333-4333-8333-333333333301', 'confirmed',  '719304', NULL, now() - interval '5 hours'),
   ('44444444-4444-4444-8444-444444444403', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111105', NULL,                                   'confirmed',  '551822', NULL, now() - interval '4 hours'),
 
-  -- Event 2: Autonomous Drone Calibration Lab (FULL 3/3 + 2 waitlisted: Meera #1, Aarav #2)
+  -- Event 2: Autonomous Drone Calibration Lab (FULL 3/3 + 2 waitlisted: Taro #1, Demo Student #2)
   ('44444444-4444-4444-8444-444444444404', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111105', NULL, 'confirmed',  '309412', NULL, now() - interval '10 hours'),
   ('44444444-4444-4444-8444-444444444405', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111107', NULL, 'confirmed',  '618204', NULL, now() - interval '9 hours'),
   ('44444444-4444-4444-8444-444444444406', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111108', NULL, 'checked_in', '884120', now() - interval '1 hour', now() - interval '8 hours'),
   ('44444444-4444-4444-8444-444444444407', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111106', NULL, 'waitlisted', '224901', NULL, now() - interval '7 hours'),
   ('44444444-4444-4444-8444-444444444408', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111103', NULL, 'waitlisted', '947315', NULL, now() - interval '6 hours'),
 
-  -- Event 3: Systems Design Fireside & Pizza (2/3 confirmed — 1 LAST SEAT LEFT for Kabir vs Diya race)
+  -- Event 3: Systems Design Fireside & Pizza (2/3 confirmed — 1 LAST SEAT LEFT for Sample Member 1 vs Sample Member 2 race)
   ('44444444-4444-4444-8444-444444444409', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111103', NULL, 'confirmed',  '103948', NULL, now() - interval '3 hours'),
   ('44444444-4444-4444-8444-444444444410', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111105', NULL, 'confirmed',  '774209', NULL, now() - interval '2 hours'),
 
-  -- Event 4: Campus Design Jam (2/24 confirmed in DesignNinjas, Aarav unregistered so he can register & join PIX88K)
+  -- Event 4: Campus Design Jam (2/24 confirmed in DesignNinjas, Demo Student unregistered so they can register & join PIX88K)
   ('44444444-4444-4444-8444-444444444411', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111104', '33333333-3333-4333-8333-333333333302', 'confirmed',  '662184', NULL, now() - interval '5 hours'),
   ('44444444-4444-4444-8444-444444444412', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111106', '33333333-3333-4333-8333-333333333302', 'confirmed',  '319847', NULL, now() - interval '4 hours'),
 
@@ -141,7 +141,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO notifications (id, user_id, event_id, message, is_read, channel, created_at) VALUES
   ('66666666-6666-4666-8666-666666666601', '11111111-1111-4111-8111-111111111103', '22222222-2222-4222-8222-222222222201', '[Lambda Overnight Buildathon] Check-in Desk Opens at 5:30 PM: Bring your laptop charger and your 6-digit ClubSync QR ticket.', FALSE, 'in_app', now() - interval '3 hours'),
   ('66666666-6666-4666-8666-666666666602', '11111111-1111-4111-8111-111111111103', '22222222-2222-4222-8222-222222222202', 'You are #2 on the waitlist for "Autonomous Drone Calibration Lab". We will auto-promote you if a seat opens.', FALSE, 'in_app', now() - interval '6 hours'),
-  ('66666666-6666-4666-8666-666666666603', '11111111-1111-4111-8111-111111111103', '22222222-2222-4222-8222-222222222201', '[EMAIL -> aarav.sharma@campus.edu] [Lambda Overnight Buildathon] Check-in Desk Opens at 5:30 PM: Bring your laptop charger and your 6-digit ClubSync QR ticket.', TRUE, 'email_simulated', now() - interval '3 hours'),
+  ('66666666-6666-4666-8666-666666666603', '11111111-1111-4111-8111-111111111103', '22222222-2222-4222-8222-222222222201', '[EMAIL -> demo.student@campus.edu] [Lambda Overnight Buildathon] Check-in Desk Opens at 5:30 PM: Bring your laptop charger and your 6-digit ClubSync QR ticket.', TRUE, 'email_simulated', now() - interval '3 hours'),
   ('66666666-6666-4666-8666-666666666604', '11111111-1111-4111-8111-111111111106', '22222222-2222-4222-8222-222222222202', 'You are #1 on the waitlist for "Autonomous Drone Calibration Lab". You are next in line!', FALSE, 'in_app', now() - interval '7 hours'),
   ('66666666-6666-4666-8666-666666666605', '11111111-1111-4111-8111-111111111104', '22222222-2222-4222-8222-222222222201', 'Team "ByteBuilders" created! Share invite code LAMB42 with teammates.', TRUE, 'in_app', now() - interval '5 hours')
 ON CONFLICT (id) DO NOTHING;

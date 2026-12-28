@@ -96,6 +96,10 @@ CREATE TABLE IF NOT EXISTS login_otps (
 CREATE INDEX IF NOT EXISTS idx_events_status_time
   ON events (status, event_time ASC);
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_registrations_active_unique
+  ON registrations (event_id, user_id)
+  WHERE status IN ('confirmed', 'waitlisted', 'checked_in');
+
 CREATE INDEX IF NOT EXISTS idx_registrations_waitlist_fifo
   ON registrations (event_id, status, created_at ASC);
 
@@ -190,6 +194,7 @@ AS $$
 DECLARE
   v_event events%ROWTYPE;
   v_existing registrations%ROWTYPE;
+  v_has_existing BOOLEAN := FALSE;
   v_new_status TEXT;
   v_checkin_code TEXT;
   v_reg registrations%ROWTYPE;
@@ -219,14 +224,16 @@ BEGIN
     RAISE EXCEPTION 'USER_NOT_FOUND: User account not found';
   END IF;
 
-  -- Check existing registration (UNIQUE(event_id, user_id))
+  -- Check existing registration (enforces 1 active registration per user per event)
   SELECT * INTO v_existing
   FROM registrations
   WHERE event_id = p_event_id AND user_id = p_user_id
   FOR UPDATE;
 
-  IF FOUND AND v_existing.status <> 'cancelled' THEN
-    RAISE EXCEPTION 'ALREADY_REGISTERED: You are already registered for this event (status: %)', v_existing.status;
+  v_has_existing := FOUND;
+
+  IF v_has_existing AND v_existing.status IN ('confirmed', 'waitlisted', 'checked_in') THEN
+    RAISE EXCEPTION 'ALREADY_REGISTERED: You are already registered for this event.';
   END IF;
 
   -- Decide confirmed vs waitlisted atomically
@@ -239,8 +246,8 @@ BEGIN
     v_new_status := 'waitlisted';
   END IF;
 
-  IF FOUND THEN
-    -- Reactivate previously cancelled row
+  IF v_has_existing THEN
+    -- Reactivate previously cancelled row (never rely on global FOUND after UPDATE events)
     UPDATE registrations
     SET status = v_new_status,
         team_id = NULL,

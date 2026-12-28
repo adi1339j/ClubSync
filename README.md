@@ -30,15 +30,15 @@ Every college club currently runs its event lifecycle across disconnected tools 
 All data in ClubSync is **100% fictional sample data** (no real student emails, names, or roll numbers).
 
 - **College-Email Only OTP Login (`@iith.ac.in`):** Regular sign-in is restricted to verified college email domains (`ALLOWED_EMAIL_DOMAIN`, default `iith.ac.in`) with a 2-step 6-digit OTP flow (`login_otps` table, 10-minute expiry, rate limiting, and a **Simulated Inbox / Demo OTP** banner for instant judge testing).
-- **One-Click Demo Access:** Keep using **Demo Student** (`Aarav Sharma`) or **Demo Club Admin** (`Ananya Rao`) on `/login` or the navbar role switcher to jump straight in.
+- **One-Click Demo Access:** Keep using **Demo Student** (`DEMO-S01`) or **Club Organizer** (`DEMO-A01`) on `/login` or the navbar role switcher to jump straight in.
 - **Interactive Monthly `/calendar` Tab:** Browse all campus events on a clean monthly grid, filter by `All Events` vs `My Registered Events`, and tap any date to inspect schedules and seat availability.
 - **One-Click Add to Calendar (`.ics` & Google Calendar):** Confirmed tickets on `/events/[id]`, `/my-events`, and the QR Ticket Modal include `.ics` file download and Google Calendar quick-add links so students never miss an event.
 
 ### Pre-Seeded Demo Scenarios
-1. **Lambda Overnight Buildathon** (`40` cap, team `2–4`, open) — Team `ByteBuilders` (`LAMB42`) with Aarav & Priya.
-2. **Autonomous Drone Calibration Lab** (`3` cap, **FULL** + 2 waitlisted: Meera `#1`, Aarav `#2`) — Cancel a confirmed seat or raise capacity to watch automatic FIFO promotion + dual-channel notifications.
+1. **Lambda Overnight Buildathon** (`40` cap, team `2–4`, open) — Team `ByteBuilders` (`LAMB42`) with Demo Student & Kairo Vega.
+2. **Autonomous Drone Calibration Lab** (`3` cap, **FULL** + 2 waitlisted: Taro Vance `#1`, Demo Student `#2`) — Cancel a confirmed seat or raise capacity to watch automatic FIFO promotion + dual-channel notifications.
 3. **Systems Design Fireside & Pizza** (`3` cap, `2` confirmed — **1 LAST SEAT LEFT**) — Ideal for running the **Concurrency Lab: Simulate Last-Seat Race Condition** from `/admin`.
-4. **Campus Design Jam: Redesigning Hostel Life** (`24` cap, team `2–3`, open) — Team `DesignNinjas` (`PIX88K`, `2/3` members). Aarav is unregistered so you can register and join with `PIX88K` or form a new team.
+4. **Campus Design Jam: Redesigning Hostel Life** (`24` cap, team `2–3`, open) — Team `DesignNinjas` (`PIX88K`, `2/3` members). Demo Student is unregistered so they can register and join with `PIX88K` or form a new team.
 5. **Acoustic Open Mic Night** (`50` cap, **closed**) — Demonstrates closed-event enforcement.
 
 ---
