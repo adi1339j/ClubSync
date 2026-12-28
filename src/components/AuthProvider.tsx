@@ -7,11 +7,13 @@ interface AuthContextValue {
   user: User | null;
   demoUsers: User[];
   storageMode: StorageMode;
+  allowedEmailDomains: string[];
   unreadCount: number;
   loading: boolean;
   refreshAuth: () => Promise<void>;
   loginWithUserId: (userId: string) => Promise<User>;
-  loginWithIdentifier: (identifier: string) => Promise<User>;
+  sendOtp: (email: string) => Promise<{ email: string; expiresInSeconds: number; demoOtp: string }>;
+  verifyOtp: (email: string, otp: string) => Promise<User>;
   logout: () => Promise<void>;
   setUnreadCount: (count: number) => void;
 }
@@ -20,13 +22,17 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   demoUsers: [],
   storageMode: "local",
+  allowedEmailDomains: ["iith.ac.in"],
   unreadCount: 0,
   loading: true,
   refreshAuth: async () => {},
   loginWithUserId: async () => {
     throw new Error("AuthProvider not initialized");
   },
-  loginWithIdentifier: async () => {
+  sendOtp: async () => {
+    throw new Error("AuthProvider not initialized");
+  },
+  verifyOtp: async () => {
     throw new Error("AuthProvider not initialized");
   },
   logout: async () => {},
@@ -37,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [demoUsers, setDemoUsers] = useState<User[]>([]);
   const [storageMode, setStorageMode] = useState<StorageMode>("local");
+  const [allowedEmailDomains, setAllowedEmailDomains] = useState<string[]>(["iith.ac.in"]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -48,6 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(data.user ?? null);
       setDemoUsers(data.demoUsers ?? []);
       setStorageMode(data.storageMode ?? "local");
+      setAllowedEmailDomains(data.allowedEmailDomains ?? ["iith.ac.in"]);
       setUnreadCount(data.unreadCount ?? 0);
     } finally {
       setLoading(false);
@@ -71,14 +79,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user as User;
   }, []);
 
-  const loginWithIdentifier = useCallback(async (identifier: string): Promise<User> => {
-    const res = await fetch("/api/auth/login", {
+  const sendOtp = useCallback(async (email: string) => {
+    const res = await fetch("/api/auth/otp/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier }),
+      body: JSON.stringify({ email }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message ?? "Login failed");
+    if (!res.ok) throw new Error(data?.error?.message ?? "Could not send OTP");
+    return {
+      email: data.email as string,
+      expiresInSeconds: data.expiresInSeconds as number,
+      demoOtp: data.demoOtp as string,
+    };
+  }, []);
+
+  const verifyOtp = useCallback(async (email: string, otp: string): Promise<User> => {
+    const res = await fetch("/api/auth/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, otp }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message ?? "OTP verification failed");
     setUser(data.user);
     setUnreadCount(data.unreadCount ?? 0);
     return data.user as User;
@@ -96,11 +119,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         demoUsers,
         storageMode,
+        allowedEmailDomains,
         unreadCount,
         loading,
         refreshAuth,
         loginWithUserId,
-        loginWithIdentifier,
+        sendOtp,
+        verifyOtp,
         logout,
         setUnreadCount,
       }}

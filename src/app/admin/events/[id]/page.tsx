@@ -332,8 +332,8 @@ export default function AdminEventManagePage() {
               onClick={() => setTab(t.key)}
               className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-4 text-xs font-bold transition ${
                 tab === t.key
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -369,7 +369,7 @@ export default function AdminEventManagePage() {
             <button
               type="submit"
               disabled={checkinBusy || !codeInput.trim()}
-              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-bold text-white hover:bg-teal-700 disabled:opacity-50"
             >
               {checkinBusy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

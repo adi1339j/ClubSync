@@ -59,21 +59,21 @@ export function RaceConditionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Simulate Last-Seat Race Condition"
     >
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+        <div className="flex items-start justify-between border-b border-stone-100 px-6 py-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-teal-800">
               <Zap className="h-3 w-3" /> Concurrency Lab
             </div>
-            <h3 className="mt-1.5 text-lg font-bold text-slate-900">
+            <h3 className="mt-1.5 text-lg font-bold text-stone-900">
               Simulate Last-Seat Race Condition
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-stone-500">
               Fires 2 concurrent <code className="font-mono">Promise.all</code> requests for 1 final seat to verify{" "}
               <code className="font-mono">SELECT ... FOR UPDATE</code> locking.
             </p>
@@ -122,7 +122,7 @@ export function RaceConditionModal({
             type="button"
             onClick={runSimulation}
             disabled={running || !selectedEventId}
-            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
           >
             {running ? (
               <>

@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, MapPin, QrCode, Ticket, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarPlus, MapPin, QrCode, Ticket, Users } from "lucide-react";
 import type { EventWithMeta } from "@/types/database";
 import { useAuth } from "@/components/AuthProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TicketModal } from "@/components/TicketModal";
 import { formatDateTime } from "@/lib/format";
+import { downloadEventIcs } from "@/lib/calendar-export";
 
 export default function MyEventsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -155,18 +156,36 @@ export default function MyEventsPage() {
                             {reg.check_in_code}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => setTicketEvent(ev)}
-                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 text-xs font-semibold text-white hover:bg-teal-700"
                           >
                             <QrCode className="h-4 w-4" />
-                            QR Ticket
+                            View Ticket
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              downloadEventIcs({
+                                id: ev.id,
+                                title: ev.title,
+                                clubName: ev.club_name,
+                                venue: ev.venue,
+                                eventTime: ev.event_time,
+                                checkInCode: reg.check_in_code,
+                              })
+                            }
+                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FAF8F5] px-3 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+                            title="Add to calendar (.ics)"
+                          >
+                            <CalendarPlus className="h-4 w-4 text-teal-600" />
+                            .ics
                           </button>
                           <Link
                             href={`/events/${ev.id}`}
-                            className="inline-flex min-h-[42px] items-center rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            className="inline-flex min-h-[42px] items-center rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700 hover:bg-stone-50"
                           >
                             Manage
                           </Link>

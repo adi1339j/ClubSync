@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { dataService } from "@/lib/data-service";
 import { getStorageMode } from "@/lib/supabase";
+import { getAllowedEmailDomains } from "@/lib/otp";
 import { errorResponse } from "@/lib/errors";
 
 export async function GET() {
@@ -16,6 +17,7 @@ export async function GET() {
       user,
       demoUsers,
       storageMode: getStorageMode(),
+      allowedEmailDomains: getAllowedEmailDomains(),
       unreadCount,
     });
   } catch (err) {

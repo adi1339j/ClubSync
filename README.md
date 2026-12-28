@@ -29,10 +29,10 @@ Every college club currently runs its event lifecycle across disconnected tools 
 
 All data in ClubSync is **100% fictional sample data** (no real student emails, names, or roll numbers).
 
-Use the one-click **Demo Login** switcher on `/login` (or the role switcher dropdown in the navbar):
-- **Demo Student:** `Aarav Sharma` (`CS24B104` / `aarav.sharma@campus.edu`)
-- **Demo Club Admin:** `Ananya Rao` (`CS22B001` / `ananya.rao@campus.edu` — Lambda Tech Club)
-- Plus 6 additional fictional students/admins accessible from the expandable switcher to test team invites, waitlist FIFO ordering, and check-ins end to end.
+- **College-Email Only OTP Login (`@iith.ac.in`):** Regular sign-in is restricted to verified college email domains (`ALLOWED_EMAIL_DOMAIN`, default `iith.ac.in`) with a 2-step 6-digit OTP flow (`login_otps` table, 10-minute expiry, rate limiting, and a **Simulated Inbox / Demo OTP** banner for instant judge testing).
+- **One-Click Demo Access:** Keep using **Demo Student** (`Aarav Sharma`) or **Demo Club Admin** (`Ananya Rao`) on `/login` or the navbar role switcher to jump straight in.
+- **Interactive Monthly `/calendar` Tab:** Browse all campus events on a clean monthly grid, filter by `All Events` vs `My Registered Events`, and tap any date to inspect schedules and seat availability.
+- **One-Click Add to Calendar (`.ics` & Google Calendar):** Confirmed tickets on `/events/[id]`, `/my-events`, and the QR Ticket Modal include `.ics` file download and Google Calendar quick-add links so students never miss an event.
 
 ### Pre-Seeded Demo Scenarios
 1. **Lambda Overnight Buildathon** (`40` cap, team `2–4`, open) — Team `ByteBuilders` (`LAMB42`) with Aarav & Priya.
@@ -66,6 +66,7 @@ flowchart TD
 - **`registrations`**: `id`, `event_id` (FK), `user_id` (FK), `team_id` (nullable FK), `status` (`confirmed` | `waitlisted` | `cancelled` | `checked_in`), `check_in_code` (unique 6-digit), `checked_in_at`, **`UNIQUE(event_id, user_id)`**
 - **`announcements`**: `id`, `event_id` (FK), `title`, `message`, `created_by` (FK), `created_at`
 - **`notifications`**: `id`, `user_id` (FK), `event_id` (FK), `message`, `is_read`, `channel` (`in_app` | `email_simulated`), `created_at`
+- **`login_otps`**: `id`, `email`, `otp_hash`, `expires_at`, `used_at`, `attempts`, `created_at`
 
 ---
 
@@ -137,6 +138,7 @@ Open **http://localhost:3000** — ClubSync starts in **Local Demo** mode with a
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
    SESSION_SECRET=replace-with-a-long-random-32-char-secret
+   ALLOWED_EMAIL_DOMAIN=iith.ac.in
    ```
 6. **Restart the dev server:**
    ```bash

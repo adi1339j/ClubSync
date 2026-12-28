@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CalendarDays,
+  CalendarPlus,
   Check,
   Clock,
   Copy,
@@ -26,6 +27,7 @@ import { useToast } from "@/components/ToastProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TicketModal } from "@/components/TicketModal";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
+import { downloadEventIcs } from "@/lib/calendar-export";
 
 export default function EventDetailPage() {
   const params = useParams<{ id: string }>();
@@ -266,7 +268,7 @@ export default function EventDetailPage() {
         {user?.role === "club_admin" && (
           <Link
             href={`/admin/events/${event.id}`}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-indigo-50 px-3.5 text-xs font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200 hover:bg-indigo-100"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-50 px-3.5 text-xs font-bold text-teal-800 ring-1 ring-inset ring-teal-200 hover:bg-teal-100"
           >
             <ShieldCheck className="h-4 w-4" />
             Manage Event & Check-In
@@ -281,7 +283,7 @@ export default function EventDetailPage() {
             {event.club_name}
           </span>
           <StatusBadge status={event.status} />
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
             {isTeamEvent
               ? `Teams: ${event.team_size_min}–${event.team_size_max} members`
               : "Solo Event"}
@@ -370,7 +372,7 @@ export default function EventDetailPage() {
                 type="button"
                 disabled={actionBusy || event.status === "closed" || deadlinePassed}
                 onClick={handleRegister}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-stone-300"
               >
                 {actionBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {event.status === "closed"
@@ -384,14 +386,34 @@ export default function EventDetailPage() {
             ) : (
               <>
                 {(myReg.status === "confirmed" || myReg.status === "checked_in") && (
-                  <button
-                    type="button"
-                    onClick={() => setTicketOpen(true)}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
-                  >
-                    <QrCode className="h-4 w-4" />
-                    Show Ticket ({myReg.check_in_code})
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setTicketOpen(true)}
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-teal-700"
+                    >
+                      <QrCode className="h-4 w-4" />
+                      View Ticket ({myReg.check_in_code})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadEventIcs({
+                          id: event.id,
+                          title: event.title,
+                          clubName: event.club_name,
+                          venue: event.venue,
+                          eventTime: event.event_time,
+                          checkInCode: myReg.check_in_code,
+                        })
+                      }
+                      className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                      title="Download .ics calendar invite"
+                    >
+                      <CalendarPlus className="h-4 w-4 text-teal-600" />
+                      Add to Calendar
+                    </button>
+                  </>
                 )}
                 {myReg.status !== "checked_in" && (
                   <button

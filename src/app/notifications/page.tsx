@@ -121,8 +121,8 @@ export default function NotificationsPage() {
             onClick={() => setTab(t.key)}
             className={`min-h-[38px] shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
               tab === t.key
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                ? "bg-teal-600 text-white shadow-sm"
+                : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             }`}
           >
             {t.label}
@@ -150,8 +150,8 @@ export default function NotificationsPage() {
                 onClick={() => !n.is_read && markRead(n.id)}
                 className={`cursor-pointer rounded-2xl border p-4 transition ${
                   n.is_read
-                    ? "border-slate-200 bg-white"
-                    : "border-indigo-200 bg-indigo-50/40 shadow-sm"
+                    ? "border-stone-200 bg-white"
+                    : "border-teal-200 bg-teal-50/40 shadow-sm"
                 }`}
               >
                 <div className="flex items-start gap-3">

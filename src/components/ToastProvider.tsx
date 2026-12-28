@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ? "border-emerald-200 bg-emerald-50 text-emerald-900"
               : toast.variant === "error"
               ? "border-rose-200 bg-rose-50 text-rose-900"
-              : "border-indigo-200 bg-indigo-50 text-indigo-900";
+              : "border-teal-200 bg-teal-50 text-teal-900";
 
           const Icon =
             toast.variant === "success"

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type {
   AnnouncementWithAuthor,
   CancelResult,
@@ -17,6 +18,12 @@ import type {
   User,
 } from "@/types/database";
 import { AppError, parseRpcError } from "@/lib/errors";
+import {
+  deriveStudentProfileFromEmail,
+  hashOtp,
+  validateCollegeEmail,
+  verifyOtpHash,
+} from "@/lib/otp";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { localStore } from "@/lib/local-store";
 
@@ -595,5 +602,136 @@ export const dataService = {
       );
     }
     return localStore.resetDemoData();
+  },
+
+  async sendLoginOtp(rawEmail: string): Promise<{
+    email: string;
+    expiresInSeconds: number;
+    demoOtp: string;
+  }> {
+    if (!isSupabaseConfigured()) return localStore.sendLoginOtp(rawEmail);
+
+    const email = validateCollegeEmail(rawEmail);
+    const sb = getSupabaseAdmin();
+    const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+
+    const { data: recent, error: fetchErr } = await sb
+      .from("login_otps")
+      .select("id, used_at, created_at")
+      .eq("email", email)
+      .gte("created_at", fifteenMinsAgo)
+      .order("created_at", { ascending: false });
+
+    if (fetchErr) throw parseRpcError(fetchErr.message);
+
+    if ((recent?.length ?? 0) >= 5) {
+      throw new AppError(
+        "RATE_LIMITED",
+        "Too many OTP requests. Please wait a few minutes and try again.",
+        429
+      );
+    }
+
+    const latest = recent?.[0];
+    if (
+      latest &&
+      !latest.used_at &&
+      Date.now() - new Date(latest.created_at).getTime() < 20_000
+    ) {
+      throw new AppError(
+        "RATE_LIMITED",
+        "Please wait 20 seconds before requesting another OTP.",
+        429
+      );
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+    const { error: insertErr } = await sb.from("login_otps").insert({
+      email,
+      otp_hash: hashOtp(email, code),
+      expires_at: expiresAt,
+    });
+    if (insertErr) throw parseRpcError(insertErr.message);
+
+    console.log(`[ClubSync OTP Simulated Inbox] To: ${email} | Code: ${code} (valid 10m)`);
+    return { email, expiresInSeconds: 600, demoOtp: code };
+  },
+
+  async verifyLoginOtp(rawEmail: string, rawOtp: string): Promise<User> {
+    if (!isSupabaseConfigured()) return localStore.verifyLoginOtp(rawEmail, rawOtp);
+
+    const email = validateCollegeEmail(rawEmail);
+    const otp = rawOtp.trim();
+    if (!/^\d{6}$/.test(otp)) {
+      throw new AppError("INVALID_OTP", "Enter the 6-digit numeric OTP.", 400);
+    }
+
+    const sb = getSupabaseAdmin();
+    const nowIso = new Date().toISOString();
+    const { data: rows, error: fetchErr } = await sb
+      .from("login_otps")
+      .select("*")
+      .eq("email", email)
+      .is("used_at", null)
+      .gt("expires_at", nowIso)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (fetchErr) throw parseRpcError(fetchErr.message);
+    const record = rows?.[0] as
+      | { id: string; otp_hash: string; attempts: number }
+      | undefined;
+
+    if (!record) {
+      throw new AppError(
+        "INVALID_OTP",
+        "No active OTP found or it has expired. Request a new code.",
+        400
+      );
+    }
+    if (record.attempts >= 5) {
+      throw new AppError(
+        "RATE_LIMITED",
+        "Too many incorrect OTP attempts. Request a new code.",
+        429
+      );
+    }
+
+    if (!verifyOtpHash(email, otp, record.otp_hash)) {
+      await sb
+        .from("login_otps")
+        .update({ attempts: record.attempts + 1 })
+        .eq("id", record.id);
+      throw new AppError("INVALID_OTP", "Incorrect 6-digit OTP. Please try again.", 400);
+    }
+
+    await sb.from("login_otps").update({ used_at: nowIso }).eq("id", record.id);
+
+    const { data: existingUser } = await sb
+      .from("users")
+      .select("*")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (existingUser) return existingUser as User;
+
+    const profile = deriveStudentProfileFromEmail(email);
+    const { data: created, error: createErr } = await sb
+      .from("users")
+      .insert({
+        id: crypto.randomUUID(),
+        name: profile.name,
+        email,
+        roll_no: `${profile.roll_no}-${Math.floor(10 + Math.random() * 90)}`,
+        role: "student",
+        club_affiliation: null,
+      })
+      .select()
+      .single();
+
+    if (createErr) throw parseRpcError(createErr.message);
+    return created as User;
   },
 };

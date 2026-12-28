@@ -78,6 +78,16 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS login_otps (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL,
+  otp_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ,
+  attempts INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- -----------------------------------------------------------------------------
 -- 2. INDEXES FOR FAST QUERIES & FIFO WAITLIST PROMOTION
 -- -----------------------------------------------------------------------------
@@ -111,6 +121,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user
 
 CREATE INDEX IF NOT EXISTS idx_notifications_channel
   ON notifications (channel, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_login_otps_email_created
+  ON login_otps (email, created_at DESC);
 
 -- -----------------------------------------------------------------------------
 -- 3. INTERNAL CODE GENERATOR HELPERS
@@ -942,6 +955,7 @@ ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
 ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE announcements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE login_otps ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read events" ON events;
 CREATE POLICY "Public read events" ON events FOR SELECT USING (true);

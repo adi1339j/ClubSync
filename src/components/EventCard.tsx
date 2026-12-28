@@ -14,11 +14,11 @@ export function EventCard({ event }: { event: EventWithMeta }) {
   return (
     <Link
       href={`/events/${event.id}`}
-      className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+      className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+          <span className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
             {event.club_name}
           </span>
           <div className="flex items-center gap-1.5">
@@ -43,22 +43,24 @@ export function EventCard({ event }: { event: EventWithMeta }) {
           </div>
         </div>
 
-        <h3 className="mt-3 text-lg font-bold leading-snug text-slate-900 group-hover:text-indigo-700">
+        <h3 className="mt-3 text-lg font-bold leading-snug text-stone-900 group-hover:text-teal-700">
           {event.title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">{event.description}</p>
+        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-stone-600">
+          {event.description}
+        </p>
 
-        <div className="mt-4 space-y-1.5 text-xs text-slate-500">
+        <div className="mt-4 space-y-1.5 text-xs text-stone-500">
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-3.5 w-3.5 text-slate-400" />
+            <CalendarDays className="h-3.5 w-3.5 text-teal-600/80" />
             <span>{formatDateTime(event.event_time)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <MapPin className="h-3.5 w-3.5 text-slate-400" />
+            <MapPin className="h-3.5 w-3.5 text-teal-600/80" />
             <span className="truncate">{event.venue}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Users className="h-3.5 w-3.5 text-slate-400" />
+            <Users className="h-3.5 w-3.5 text-teal-600/80" />
             <span>
               {isTeamEvent
                 ? `Teams of ${event.team_size_min}–${event.team_size_max}`
@@ -68,9 +70,9 @@ export function EventCard({ event }: { event: EventWithMeta }) {
         </div>
       </div>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
+      <div className="mt-5 border-t border-stone-100 pt-4">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="text-slate-700">
+          <span className="text-stone-700">
             {event.registered_count} / {event.max_capacity} seats filled
           </span>
           {event.waitlist_count > 0 ? (
@@ -79,25 +81,25 @@ export function EventCard({ event }: { event: EventWithMeta }) {
               {event.waitlist_count} waitlisted
             </span>
           ) : (
-            <span className="text-slate-400">
+            <span className="text-stone-400">
               {event.status === "closed" ? "Closed" : `${seatsLeft} left`}
             </span>
           )}
         </div>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-stone-100">
           <div
             className={`h-full rounded-full transition-all ${
-              isFull ? "bg-amber-500" : isLastSeat ? "bg-rose-500" : "bg-indigo-600"
+              isFull ? "bg-amber-500" : isLastSeat ? "bg-rose-500" : "bg-teal-600"
             }`}
             style={{ width: `${fillPct}%` }}
           />
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs font-semibold text-indigo-600">
+        <div className="mt-3 flex items-center justify-between text-xs font-semibold text-teal-700">
           <span>
             {event.my_registration && event.my_registration.status !== "cancelled"
-              ? "View ticket & event hub"
-              : "View details & register"}
+              ? "View Ticket & Details"
+              : "Register Now"}
           </span>
           <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
         </div>

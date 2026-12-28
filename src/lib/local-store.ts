@@ -20,10 +20,27 @@ import type {
   User,
 } from "@/types/database";
 import { AppError } from "@/lib/errors";
+import {
+  deriveStudentProfileFromEmail,
+  hashOtp,
+  validateCollegeEmail,
+  verifyOtpHash,
+} from "@/lib/otp";
 import { createSeedSnapshot, type SeedSnapshot } from "@/lib/seed-data";
+
+interface LoginOtpRecord {
+  id: string;
+  email: string;
+  otp_hash: string;
+  expires_at: string;
+  used_at: string | null;
+  attempts: number;
+  created_at: string;
+}
 
 interface LocalStoreState extends SeedSnapshot {
   locks: Map<string, Promise<unknown>>;
+  otps: LoginOtpRecord[];
 }
 
 declare global {
@@ -37,7 +54,11 @@ function getState(): LocalStoreState {
     globalThis.__clubsyncStore = {
       ...snap,
       locks: new Map(),
+      otps: [],
     };
+  }
+  if (!globalThis.__clubsyncStore.otps) {
+    globalThis.__clubsyncStore.otps = [];
   }
   return globalThis.__clubsyncStore;
 }
@@ -254,6 +275,7 @@ export const localStore = {
     globalThis.__clubsyncStore = {
       ...snap,
       locks: new Map(),
+      otps: [],
     };
     return { reset: true, events_count: snap.events.length, users_count: snap.users.length };
   },
@@ -1031,6 +1053,118 @@ export const localStore = {
       }
       ev.max_capacity = ev.registered_count + 1;
       return { ...ev };
+    });
+  },
+
+  async sendLoginOtp(rawEmail: string): Promise<{
+    email: string;
+    expiresInSeconds: number;
+    demoOtp: string;
+  }> {
+    const email = validateCollegeEmail(rawEmail);
+    return withLock(`otp:${email}`, async () => {
+      const state = getState();
+      const now = Date.now();
+      const fifteenMinsAgo = now - 15 * 60 * 1000;
+      const recent = state.otps
+        .filter((o) => o.email === email && new Date(o.created_at).getTime() >= fifteenMinsAgo)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+      if (recent.length >= 5) {
+        throw new AppError(
+          "RATE_LIMITED",
+          "Too many OTP requests. Please wait a few minutes and try again.",
+          429
+        );
+      }
+
+      const latest = recent[0];
+      if (latest && !latest.used_at && now - new Date(latest.created_at).getTime() < 20_000) {
+        throw new AppError(
+          "RATE_LIMITED",
+          "Please wait 20 seconds before requesting another OTP.",
+          429
+        );
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      state.otps.push({
+        id: crypto.randomUUID(),
+        email,
+        otp_hash: hashOtp(email, code),
+        expires_at: new Date(now + 10 * 60 * 1000).toISOString(),
+        used_at: null,
+        attempts: 0,
+        created_at: new Date(now).toISOString(),
+      });
+
+      console.log(`[ClubSync OTP Simulated Inbox] To: ${email} | Code: ${code} (valid 10m)`);
+      return { email, expiresInSeconds: 600, demoOtp: code };
+    });
+  },
+
+  async verifyLoginOtp(rawEmail: string, rawOtp: string): Promise<User> {
+    const email = validateCollegeEmail(rawEmail);
+    const otp = rawOtp.trim();
+    if (!/^\d{6}$/.test(otp)) {
+      throw new AppError("INVALID_OTP", "Enter the 6-digit numeric OTP.", 400);
+    }
+
+    return withLock(`otp:${email}`, async () => {
+      const state = getState();
+      const now = Date.now();
+      const record = state.otps
+        .filter(
+          (o) =>
+            o.email === email &&
+            !o.used_at &&
+            new Date(o.expires_at).getTime() > now
+        )
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+
+      if (!record) {
+        throw new AppError(
+          "INVALID_OTP",
+          "No active OTP found or it has expired. Request a new code.",
+          400
+        );
+      }
+
+      if (record.attempts >= 5) {
+        throw new AppError(
+          "RATE_LIMITED",
+          "Too many incorrect OTP attempts. Request a new code.",
+          429
+        );
+      }
+
+      if (!verifyOtpHash(email, otp, record.otp_hash)) {
+        record.attempts += 1;
+        throw new AppError("INVALID_OTP", "Incorrect 6-digit OTP. Please try again.", 400);
+      }
+
+      record.used_at = new Date(now).toISOString();
+
+      let user = state.users.find((u) => u.email.toLowerCase() === email);
+      if (!user) {
+        const profile = deriveStudentProfileFromEmail(email);
+        const rollConflict = state.users.some(
+          (u) => u.roll_no.toLowerCase() === profile.roll_no.toLowerCase()
+        );
+        user = {
+          id: crypto.randomUUID(),
+          name: profile.name,
+          email,
+          roll_no: rollConflict
+            ? `${profile.roll_no}-${Math.floor(10 + Math.random() * 90)}`
+            : profile.roll_no,
+          role: "student",
+          club_affiliation: null,
+          created_at: new Date(now).toISOString(),
+        };
+        state.users.push(user);
+      }
+      return { ...user };
     });
   },
 };

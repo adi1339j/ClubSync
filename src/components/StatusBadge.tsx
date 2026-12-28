@@ -14,7 +14,7 @@ export function StatusBadge({
     },
     checked_in: {
       label: "Checked In",
-      cls: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+      cls: "bg-teal-50 text-teal-700 ring-teal-200",
     },
     waitlisted: {
       label: waitlistPosition ? `Waitlisted #${waitlistPosition}` : "Waitlisted",
@@ -30,13 +30,13 @@ export function StatusBadge({
     },
     closed: {
       label: "Closed",
-      cls: "bg-slate-100 text-slate-600 ring-slate-200",
+      cls: "bg-stone-100 text-stone-600 ring-stone-200",
     },
   };
 
   const info = map[status] ?? {
     label: status,
-    cls: "bg-slate-100 text-slate-700 ring-slate-200",
+    cls: "bg-stone-100 text-stone-700 ring-stone-200",
   };
 
   return (
