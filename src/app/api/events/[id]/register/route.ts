@@ -13,6 +13,7 @@ export async function POST(
     const result = await dataService.registerForEvent(id, user.id);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
+    console.error("[POST /api/events/[id]/register]", err);
     return errorResponse(err);
   }
 }

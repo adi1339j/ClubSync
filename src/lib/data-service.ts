@@ -321,10 +321,54 @@ export const dataService = {
 
   async registerForEvent(eventId: string, userId: string): Promise<RegisterResult> {
     if (!isSupabaseConfigured()) return localStore.registerForEvent(eventId, userId);
-    return callRpc<RegisterResult>("register_for_event", {
+
+    const sb = getSupabaseAdmin();
+
+    // 1. Explicit pre-check: block duplicate active registration before calling RPC
+    const { data: existingActive, error: checkErr } = await sb
+      .from("registrations")
+      .select("id, status")
+      .eq("event_id", eventId)
+      .eq("user_id", userId)
+      .in("status", ["confirmed", "waitlisted", "checked_in"])
+      .limit(1)
+      .maybeSingle();
+
+    if (checkErr) {
+      console.error("[ClubSync registerForEvent pre-check error]", checkErr);
+      throw parseRpcError(checkErr.message);
+    }
+
+    if (existingActive) {
+      throw new AppError(
+        "ALREADY_REGISTERED",
+        "You are already registered for this event.",
+        409
+      );
+    }
+
+    // 2. Call atomic PostgreSQL RPC
+    const { data, error } = await sb.rpc("register_for_event", {
       p_event_id: eventId,
       p_user_id: userId,
     });
+
+    if (error) {
+      console.error("[ClubSync register_for_event RPC error]", error);
+      throw parseRpcError(error.message);
+    }
+
+    const result = data as RegisterResult | null;
+    if (!result?.registration?.id || !result.registration.status) {
+      console.error("[ClubSync register_for_event invalid RPC payload]", data);
+      throw new AppError(
+        "REGISTRATION_FAILED",
+        "Registration could not be completed by the database RPC. Ensure the latest supabase/schema.sql has been applied.",
+        500
+      );
+    }
+
+    return result;
   },
 
   async cancelRegistration(

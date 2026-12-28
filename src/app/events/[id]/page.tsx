@@ -89,22 +89,60 @@ export default function EventDetailPage() {
         }
         return;
       }
+
       if (data?.registration?.status === "confirmed") {
+        // Immediately update local state so Register Now is replaced without waiting
+        setDetail((prev) =>
+          prev
+            ? {
+                ...prev,
+                event: {
+                  ...prev.event,
+                  registered_count:
+                    data.registered_count ?? prev.event.registered_count + 1,
+                  my_registration: {
+                    ...data.registration,
+                    waitlist_position: null,
+                  },
+                },
+              }
+            : prev
+        );
         showToast(
-          `Seat CONFIRMED! Check-in code: ${data.registration.check_in_code}`,
+          `Registered! Seat confirmed. Check-in code: ${data.registration.check_in_code}`,
           "success"
         );
       } else if (
         data?.registration?.status === "waitlisted" &&
         data.waitlist_position != null
       ) {
+        setDetail((prev) =>
+          prev
+            ? {
+                ...prev,
+                event: {
+                  ...prev.event,
+                  waitlist_count: prev.event.waitlist_count + 1,
+                  my_registration: {
+                    ...data.registration,
+                    waitlist_position: data.waitlist_position,
+                  },
+                },
+              }
+            : prev
+        );
         showToast(
           `Event full — you are #${data.waitlist_position} on the waitlist.`,
           "info"
         );
       } else {
-        showToast("Registration updated.", "success");
+        showToast(
+          data?.error?.message ?? "Registration failed — invalid server response.",
+          "error"
+        );
+        return;
       }
+
       await Promise.all([loadDetail(), refreshAuth()]);
     } finally {
       setActionBusy(false);
