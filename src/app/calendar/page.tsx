@@ -137,15 +137,15 @@ export default function CalendarPage() {
             <CalendarIcon className="h-3.5 w-3.5" />
             Monthly Schedule
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
             Campus Events Calendar
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
             Tap any highlighted date to see events, live seats, and quick registration links.
           </p>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1 shadow-sm">
+        <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1 shadow-sm dark:border-stone-700 dark:bg-stone-900">
           <button
             type="button"
             onClick={() => setFilterMode("all")}
@@ -173,9 +173,9 @@ export default function CalendarPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Monthly Calendar Grid */}
-        <section className="rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
+        <section className="rounded-3xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7 dark:border-stone-800 dark:bg-stone-900">
           <div className="flex items-center justify-between gap-2 pb-4">
-            <h2 className="text-lg font-bold text-stone-900">{monthLabel}</h2>
+            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">{monthLabel}</h2>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -233,12 +233,12 @@ export default function CalendarPage() {
                     }}
                     className={`group flex min-h-[58px] flex-col items-start justify-between rounded-2xl border p-1.5 text-left transition sm:min-h-[78px] sm:p-2 ${
                       isSelected
-                        ? "border-teal-500 bg-teal-50/70 ring-1 ring-teal-500"
+                        ? "border-teal-500 bg-teal-50/70 ring-1 ring-teal-500 dark:bg-teal-950/50"
                         : isToday
-                        ? "border-teal-300 bg-[#FAF8F5]"
+                        ? "border-teal-300 bg-[#FAF8F5] dark:border-teal-700 dark:bg-stone-800/70"
                         : cell.inMonth
-                        ? "border-stone-200/70 bg-white hover:border-teal-300 hover:bg-stone-50/60"
-                        : "border-transparent bg-stone-50/50 text-stone-400"
+                        ? "border-stone-200/70 bg-white hover:border-teal-300 hover:bg-stone-50/60 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-teal-700 dark:hover:bg-stone-800/50"
+                        : "border-transparent bg-stone-50/50 text-stone-400 dark:bg-stone-950/40 dark:text-stone-600"
                     }`}
                   >
                     <span
@@ -246,10 +246,10 @@ export default function CalendarPage() {
                         isSelected
                           ? "bg-teal-600 text-white"
                           : isToday
-                          ? "bg-teal-100 text-teal-800"
+                          ? "bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200"
                           : cell.inMonth
-                          ? "text-stone-800"
-                          : "text-stone-400"
+                          ? "text-stone-800 dark:text-stone-200"
+                          : "text-stone-400 dark:text-stone-600"
                       }`}
                     >
                       {cell.date.getDate()}
@@ -320,12 +320,12 @@ export default function CalendarPage() {
         </section>
 
         {/* Selected Date Side Panel / Bottom Sheet */}
-        <aside className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5">
-          <div className="border-b border-stone-100 pb-3.5">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+        <aside className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6 lg:col-span-5 dark:border-stone-800 dark:bg-stone-900">
+          <div className="border-b border-stone-100 pb-3.5 dark:border-stone-800">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               Selected Date
             </p>
-            <h2 className="mt-0.5 text-lg font-bold text-stone-900">
+            <h2 className="mt-0.5 text-lg font-bold text-stone-900 dark:text-stone-100">
               {selectedDateObj.toLocaleDateString("en-IN", {
                 weekday: "long",
                 day: "numeric",
@@ -371,10 +371,12 @@ export default function CalendarPage() {
                 return (
                   <div
                     key={ev.id}
-                    className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 transition hover:border-teal-300"
+                    className="rounded-2xl border border-stone-200 bg-[#FAF8F5] p-4 transition hover:border-teal-300 dark:border-stone-800 dark:bg-stone-800/60 dark:hover:border-teal-700"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-teal-700">{ev.club_name}</span>
+                      <span className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+                        {ev.club_name}
+                      </span>
                       {ev.my_registration && ev.my_registration.status !== "cancelled" ? (
                         <StatusBadge
                           status={ev.my_registration.status}
@@ -385,9 +387,11 @@ export default function CalendarPage() {
                       )}
                     </div>
 
-                    <h3 className="mt-1.5 text-base font-bold text-stone-900">{ev.title}</h3>
+                    <h3 className="mt-1.5 text-base font-bold text-stone-900 dark:text-stone-100">
+                      {ev.title}
+                    </h3>
 
-                    <div className="mt-2.5 space-y-1 text-xs text-stone-600">
+                    <div className="mt-2.5 space-y-1 text-xs text-stone-600 dark:text-stone-400">
                       <p className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-teal-600" />
                         {formatEventTime(ev.event_time)}

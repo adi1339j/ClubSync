@@ -91,23 +91,23 @@ export default function HomePage() {
   return (
     <div className="space-y-7">
       {/* Warm, Friendly Campus Welcome Card */}
-      <section className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200/70">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200/70 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800">
               Campus Clubs & Events
             </span>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
               Discover campus events, without the group chat chaos.
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:text-base dark:text-stone-400">
               Claim your spot in one tap, form teams with invite codes, keep your 6-digit QR ticket handy,
               and get notified right away if a waitlist seat opens up.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/calendar"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 text-xs font-semibold text-stone-800 transition hover:border-teal-300 hover:bg-teal-50/50"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-stone-200 bg-[#FAF8F5] px-4 text-xs font-semibold text-stone-800 transition hover:border-teal-300 hover:bg-teal-50/50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:border-teal-600"
               >
                 <Calendar className="h-4 w-4 text-teal-600" />
                 View Monthly Calendar
@@ -125,27 +125,33 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:shrink-0">
-            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center">
-              <p className="text-xl font-extrabold text-stone-900 sm:text-2xl">{openCount}</p>
-              <p className="text-[11px] font-medium text-stone-500">Open Events</p>
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center dark:border-stone-800 dark:bg-stone-800/60">
+              <p className="text-xl font-extrabold text-stone-900 sm:text-2xl dark:text-stone-100">
+                {openCount}
+              </p>
+              <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">Open Events</p>
             </div>
-            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center">
-              <p className="text-xl font-extrabold text-teal-700 sm:text-2xl">{totalSeats}</p>
-              <p className="text-[11px] font-medium text-stone-500">Confirmed</p>
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center dark:border-stone-800 dark:bg-stone-800/60">
+              <p className="text-xl font-extrabold text-teal-700 sm:text-2xl dark:text-teal-400">
+                {totalSeats}
+              </p>
+              <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">Confirmed</p>
             </div>
-            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center">
-              <p className="text-xl font-extrabold text-amber-700 sm:text-2xl">{totalWaitlist}</p>
-              <p className="text-[11px] font-medium text-stone-500">Waitlisted</p>
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5] px-4 py-3 text-center dark:border-stone-800 dark:bg-stone-800/60">
+              <p className="text-xl font-extrabold text-amber-700 sm:text-2xl dark:text-amber-400">
+                {totalWaitlist}
+              </p>
+              <p className="text-[11px] font-medium text-stone-500 dark:text-stone-400">Waitlisted</p>
             </div>
           </div>
         </div>
 
         {/* One-Click Demo Login Bar for Signed-Out Judges */}
         {!user && (
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-teal-200/80 bg-teal-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-relaxed text-stone-700 sm:text-sm">
-              <strong className="text-stone-900">Quick Demo:</strong> Try ClubSync right away as a student or organizer, or{" "}
-              <Link href="/login" className="font-semibold text-teal-700 underline">
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-teal-200/80 bg-teal-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-teal-900 dark:bg-teal-950/30">
+            <p className="text-xs leading-relaxed text-stone-700 sm:text-sm dark:text-stone-300">
+              <strong className="text-stone-900 dark:text-stone-100">Quick Demo:</strong> Try ClubSync right away as a student or organizer, or{" "}
+              <Link href="/login" className="font-semibold text-teal-700 underline dark:text-teal-400">
                 sign in with college email OTP
               </Link>
               .
@@ -185,7 +191,7 @@ export default function HomePage() {
               className={`min-h-[38px] shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                 filter === chip.key
                   ? "bg-teal-600 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                  : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
               }`}
             >
               {chip.label}
@@ -201,13 +207,13 @@ export default function HomePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search events, clubs, venue..."
-              className="min-h-[40px] w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400"
+              className="min-h-[40px] w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
             />
           </div>
           <button
             type="button"
             onClick={loadEvents}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
             title="Refresh live seat counts"
             aria-label="Refresh events"
           >

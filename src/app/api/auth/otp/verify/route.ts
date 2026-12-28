@@ -17,7 +17,11 @@ export async function POST(request: NextRequest) {
     await setSessionCookie(user.id);
     const unreadCount = await dataService.countUnreadNotifications(user.id);
 
-    return NextResponse.json({ user, unreadCount });
+    return NextResponse.json({
+      user,
+      unreadCount,
+      needsOnboarding: !user.gender,
+    });
   } catch (err) {
     return errorResponse(err);
   }

@@ -465,26 +465,32 @@ export default function AdminEventManagePage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
+            <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:border-stone-800">
                   <th className="py-2.5 pr-3">Student</th>
+                  <th className="py-2.5 pr-3">Roll No</th>
                   <th className="py-2.5 pr-3">Team</th>
-                  <th className="py-2.5 pr-3">Code</th>
+                  <th className="py-2.5 pr-3">Check-In Code</th>
                   <th className="py-2.5 pr-3">Status</th>
                   <th className="py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-stone-800">
                 {filteredRegs.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/70">
+                  <tr key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-stone-800/40">
                     <td className="py-3 pr-3">
-                      <p className="font-semibold text-slate-900">{r.user_name}</p>
-                      <p className="text-[11px] text-slate-500">
-                        {r.user_roll_no} · {r.user_email}
-                      </p>
+                      <p className="font-semibold text-slate-900 dark:text-stone-100">{r.user_name}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-stone-400">{r.user_email}</p>
                     </td>
-                    <td className="py-3 pr-3 text-slate-600">{r.team_name ?? "—"}</td>
+                    <td className="py-3 pr-3">
+                      <span className="inline-flex rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-bold text-stone-800 dark:bg-stone-800 dark:text-stone-200">
+                        {r.user_roll_no}
+                      </span>
+                    </td>
+                    <td className="py-3 pr-3 text-slate-600 dark:text-stone-300">
+                      {r.team_name ?? "—"}
+                    </td>
                     <td className="py-3 pr-3 font-mono font-bold text-slate-800">
                       {r.check_in_code}
                     </td>

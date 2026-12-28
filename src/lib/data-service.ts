@@ -16,6 +16,7 @@ import type {
   TeamRecord,
   TeamWithMembers,
   User,
+  UserGender,
 } from "@/types/database";
 import { AppError, parseRpcError } from "@/lib/errors";
 import {
@@ -718,14 +719,23 @@ export const dataService = {
     if (existingUser) return existingUser as User;
 
     const profile = deriveStudentProfileFromEmail(email);
+    const { data: rollTaken } = await sb
+      .from("users")
+      .select("id")
+      .ilike("roll_no", profile.roll_no)
+      .maybeSingle();
+
     const { data: created, error: createErr } = await sb
       .from("users")
       .insert({
         id: crypto.randomUUID(),
         name: profile.name,
         email,
-        roll_no: `${profile.roll_no}-${Math.floor(10 + Math.random() * 90)}`,
+        roll_no: rollTaken
+          ? `${profile.roll_no}-${Math.floor(10 + Math.random() * 90)}`
+          : profile.roll_no,
         role: "student",
+        gender: null,
         club_affiliation: null,
       })
       .select()
@@ -733,5 +743,21 @@ export const dataService = {
 
     if (createErr) throw parseRpcError(createErr.message);
     return created as User;
+  },
+
+  async updateUserProfile(
+    userId: string,
+    patch: { name: string; gender: UserGender }
+  ): Promise<User> {
+    if (!isSupabaseConfigured()) return localStore.updateUserProfile(userId, patch);
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from("users")
+      .update({ name: patch.name.trim(), gender: patch.gender })
+      .eq("id", userId)
+      .select()
+      .single();
+    if (error) throw parseRpcError(error.message);
+    return data as User;
   },
 };

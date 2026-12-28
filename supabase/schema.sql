@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   roll_no TEXT NOT NULL UNIQUE,
   role TEXT NOT NULL CHECK (role IN ('student', 'club_admin')) DEFAULT 'student',
+  gender TEXT CHECK (gender IN ('Male', 'Female', 'Non-binary', 'Prefer not to say')),
   club_affiliation TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

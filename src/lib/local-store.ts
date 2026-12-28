@@ -18,6 +18,7 @@ import type {
   TeamRecord,
   TeamWithMembers,
   User,
+  UserGender,
 } from "@/types/database";
 import { AppError } from "@/lib/errors";
 import {
@@ -1159,6 +1160,7 @@ export const localStore = {
             ? `${profile.roll_no}-${Math.floor(10 + Math.random() * 90)}`
             : profile.roll_no,
           role: "student",
+          gender: null,
           club_affiliation: null,
           created_at: new Date(now).toISOString(),
         };
@@ -1166,5 +1168,17 @@ export const localStore = {
       }
       return { ...user };
     });
+  },
+
+  async updateUserProfile(
+    userId: string,
+    patch: { name: string; gender: UserGender }
+  ): Promise<User> {
+    const state = getState();
+    const user = state.users.find((u) => u.id === userId);
+    if (!user) throw new AppError("USER_NOT_FOUND", "User account not found.", 404);
+    user.name = patch.name.trim();
+    user.gender = patch.gender;
+    return { ...user };
   },
 };

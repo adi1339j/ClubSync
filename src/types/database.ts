@@ -4,12 +4,15 @@ export type RegistrationStatus = "confirmed" | "waitlisted" | "cancelled" | "che
 export type NotificationChannel = "in_app" | "email_simulated";
 export type StorageMode = "supabase" | "local";
 
+export type UserGender = "Male" | "Female" | "Non-binary" | "Prefer not to say";
+
 export interface User {
   id: string;
   name: string;
   email: string;
   roll_no: string;
   role: UserRole;
+  gender: UserGender | null;
   club_affiliation: string | null;
   created_at: string;
 }

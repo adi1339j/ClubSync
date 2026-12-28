@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { StorageMode, User } from "@/types/database";
+import type { StorageMode, User, UserGender } from "@/types/database";
 
 interface AuthContextValue {
   user: User | null;
@@ -13,7 +13,8 @@ interface AuthContextValue {
   refreshAuth: () => Promise<void>;
   loginWithUserId: (userId: string) => Promise<User>;
   sendOtp: (email: string) => Promise<{ email: string; expiresInSeconds: number; demoOtp: string }>;
-  verifyOtp: (email: string, otp: string) => Promise<User>;
+  verifyOtp: (email: string, otp: string) => Promise<{ user: User; needsOnboarding: boolean }>;
+  completeProfile: (name: string, gender: UserGender) => Promise<User>;
   logout: () => Promise<void>;
   setUnreadCount: (count: number) => void;
 }
@@ -33,6 +34,9 @@ const AuthContext = createContext<AuthContextValue>({
     throw new Error("AuthProvider not initialized");
   },
   verifyOtp: async () => {
+    throw new Error("AuthProvider not initialized");
+  },
+  completeProfile: async () => {
     throw new Error("AuthProvider not initialized");
   },
   logout: async () => {},
@@ -94,18 +98,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const verifyOtp = useCallback(async (email: string, otp: string): Promise<User> => {
-    const res = await fetch("/api/auth/otp/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, otp }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message ?? "OTP verification failed");
-    setUser(data.user);
-    setUnreadCount(data.unreadCount ?? 0);
-    return data.user as User;
-  }, []);
+  const verifyOtp = useCallback(
+    async (email: string, otp: string): Promise<{ user: User; needsOnboarding: boolean }> => {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? "OTP verification failed");
+      setUser(data.user);
+      setUnreadCount(data.unreadCount ?? 0);
+      return {
+        user: data.user as User,
+        needsOnboarding: Boolean(data.needsOnboarding),
+      };
+    },
+    []
+  );
+
+  const completeProfile = useCallback(
+    async (name: string, gender: UserGender): Promise<User> => {
+      const res = await fetch("/api/auth/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, gender }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? "Could not save profile");
+      setUser(data.user);
+      return data.user as User;
+    },
+    []
+  );
 
   const logout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -126,6 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loginWithUserId,
         sendOtp,
         verifyOtp,
+        completeProfile,
         logout,
         setUnreadCount,
       }}

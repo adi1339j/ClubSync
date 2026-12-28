@@ -83,7 +83,7 @@ export function TicketModal({
       aria-modal="true"
       aria-label="Digital Event Ticket"
     >
-      <div className="w-full max-w-sm overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+      <div className="w-full max-w-sm overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-stone-900">
         <div className="flex items-start justify-between bg-teal-600 px-5 pb-5 pt-4 text-white">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-teal-100">
@@ -104,14 +104,14 @@ export function TicketModal({
         <div className="space-y-4 p-5">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-stone-500">Attendee</p>
-              <p className="text-sm font-bold text-stone-900">{studentName}</p>
-              <p className="text-xs text-stone-500">{rollNo}</p>
+              <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Attendee</p>
+              <p className="text-sm font-bold text-stone-900 dark:text-stone-100">{studentName}</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">{rollNo}</p>
             </div>
             <StatusBadge status={status} />
           </div>
 
-          <div className="grid grid-cols-1 gap-2 rounded-xl bg-[#FAF8F5] p-3 text-xs text-stone-600">
+          <div className="grid grid-cols-1 gap-2 rounded-xl bg-[#FAF8F5] p-3 text-xs text-stone-600 dark:bg-stone-800/70 dark:text-stone-300">
             <div className="flex items-center gap-2">
               <CalendarDays className="h-3.5 w-3.5 text-teal-600" />
               <span>{formatDateTime(eventTime)}</span>
@@ -122,7 +122,7 @@ export function TicketModal({
             </div>
           </div>
 
-          <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-stone-200 bg-white p-4">
+          <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-950">
             {qrUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qrUrl} alt={`QR code for ${checkInCode}`} className="h-40 w-40" />
@@ -136,7 +136,7 @@ export function TicketModal({
               6-Digit Check-In Code
             </p>
             <div className="mt-1 flex items-center gap-2">
-              <span className="font-mono text-3xl font-extrabold tracking-[0.2em] text-stone-900">
+              <span className="font-mono text-3xl font-extrabold tracking-[0.2em] text-stone-900 dark:text-stone-100">
                 {checkInCode}
               </span>
               <button
