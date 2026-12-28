@@ -27,6 +27,7 @@ import {
 } from "@/lib/otp";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { localStore } from "@/lib/local-store";
+import { createSeedSnapshot } from "@/lib/seed-data";
 
 async function callRpc<T>(fnName: string, params: Record<string, unknown>): Promise<T> {
   const sb = getSupabaseAdmin();
@@ -594,15 +595,57 @@ export const dataService = {
     };
   },
 
-  resetDemoData() {
-    if (isSupabaseConfigured()) {
-      throw new AppError(
-        "UNSUPPORTED_IN_SUPABASE_MODE",
-        "Reset demo data is only available in Local Demo Fallback mode. In Supabase mode, re-run supabase/seed.sql after truncating tables.",
-        400
-      );
+  async resetDemoData() {
+    if (!isSupabaseConfigured()) {
+      return localStore.resetDemoData();
     }
-    return localStore.resetDemoData();
+
+    const sb = getSupabaseAdmin();
+    const snap = createSeedSnapshot();
+    const nilUuid = "00000000-0000-0000-0000-000000000000";
+
+    // 1. Clear mutable tables in FK-safe order
+    for (const table of [
+      "notifications",
+      "announcements",
+      "registrations",
+      "teams",
+      "events",
+    ] as const) {
+      const { error } = await sb.from(table).delete().neq("id", nilUuid);
+      if (error) throw parseRpcError(error.message);
+    }
+
+    // 2. Ensure baseline fictional users exist with clean names/roll_nos
+    const { error: userErr } = await sb
+      .from("users")
+      .upsert(snap.users, { onConflict: "id" });
+    if (userErr) throw parseRpcError(userErr.message);
+
+    // 3. Re-insert baseline demo events, teams, registrations, announcements, notifications
+    const { error: evErr } = await sb.from("events").insert(snap.events);
+    if (evErr) throw parseRpcError(evErr.message);
+
+    const { error: teamErr } = await sb.from("teams").insert(snap.teams);
+    if (teamErr) throw parseRpcError(teamErr.message);
+
+    const { error: regErr } = await sb.from("registrations").insert(snap.registrations);
+    if (regErr) throw parseRpcError(regErr.message);
+
+    const { error: annErr } = await sb.from("announcements").insert(snap.announcements);
+    if (annErr) throw parseRpcError(annErr.message);
+
+    const { error: notifErr } = await sb.from("notifications").insert(snap.notifications);
+    if (notifErr) throw parseRpcError(notifErr.message);
+
+    return {
+      reset: true,
+      mode: "supabase" as const,
+      events_count: snap.events.length,
+      users_count: snap.users.length,
+      registrations_count: snap.registrations.length,
+      summary: `Supabase reset complete: restored ${snap.events.length} events, ${snap.teams.length} teams, ${snap.registrations.length} registrations, and ${snap.announcements.length} announcements.`,
+    };
   },
 
   async sendLoginOtp(rawEmail: string): Promise<{

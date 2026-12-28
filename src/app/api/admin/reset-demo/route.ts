@@ -6,7 +6,7 @@ import { errorResponse } from "@/lib/errors";
 export async function POST() {
   try {
     await requireAdmin();
-    const result = dataService.resetDemoData();
+    const result = await dataService.resetDemoData();
     return NextResponse.json(result);
   } catch (err) {
     return errorResponse(err);

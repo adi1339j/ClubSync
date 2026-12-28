@@ -417,7 +417,7 @@ export default function LoginPage() {
           <button
             type="button"
             disabled={!!loadingId}
-            onClick={() => handleDemoLogin(DEMO_STUDENT_ID, "/", "Demo Student")}
+            onClick={() => handleDemoLogin(DEMO_STUDENT_ID, "/", "Kairo Vega (Student)")}
             className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:border-teal-400 hover:shadow-md disabled:opacity-60 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-teal-600"
           >
             <div>
@@ -428,7 +428,7 @@ export default function LoginPage() {
                 Demo Student
               </h2>
               <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
-                Demo Student · DEMO-S01
+                Kairo Vega · DEMO-S01
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
                 Browse events & calendar, join teams, view QR tickets, and track waitlist position.
@@ -452,7 +452,7 @@ export default function LoginPage() {
           <button
             type="button"
             disabled={!!loadingId}
-            onClick={() => handleDemoLogin(DEMO_ADMIN_ID, "/admin", "Club Organizer")}
+            onClick={() => handleDemoLogin(DEMO_ADMIN_ID, "/admin", "Niva Solis (Club Admin)")}
             className="group flex flex-col justify-between rounded-2xl border border-teal-200 bg-teal-50/40 p-5 text-left shadow-sm transition hover:border-teal-500 hover:bg-teal-50/70 hover:shadow-md disabled:opacity-60 dark:border-teal-900 dark:bg-teal-950/30 dark:hover:border-teal-600"
           >
             <div>
@@ -463,7 +463,7 @@ export default function LoginPage() {
                 Demo Club Admin
               </h2>
               <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
-                Club Organizer · DEMO-A01
+                Niva Solis · DEMO-A01
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
                 Create events, check in 6-digit codes, manage waitlists, and test race-condition locks.

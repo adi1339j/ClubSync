@@ -160,7 +160,7 @@ export default function HomePage() {
               <button
                 type="button"
                 disabled={!!quickLoggingIn}
-                onClick={() => handleQuickLogin(DEMO_STUDENT_ID, "Demo Student")}
+                onClick={() => handleQuickLogin(DEMO_STUDENT_ID, "Kairo Vega (Student)")}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-stone-800 shadow-sm ring-1 ring-stone-200 transition hover:bg-stone-50 disabled:opacity-60"
               >
                 <Users className="h-3.5 w-3.5 text-teal-600" />
@@ -169,7 +169,7 @@ export default function HomePage() {
               <button
                 type="button"
                 disabled={!!quickLoggingIn}
-                onClick={() => handleQuickLogin(DEMO_ADMIN_ID, "Club Organizer")}
+                onClick={() => handleQuickLogin(DEMO_ADMIN_ID, "Niva Solis (Club Admin)")}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />

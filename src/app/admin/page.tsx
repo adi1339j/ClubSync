@@ -27,7 +27,7 @@ import { DEMO_ADMIN_ID } from "@/lib/seed-data";
 
 function AdminDashboardInner() {
   const searchParams = useSearchParams();
-  const { user, storageMode, loading: authLoading, loginWithUserId } = useAuth();
+  const { user, loading: authLoading, loginWithUserId, refreshAuth } = useAuth();
   const { showToast } = useToast();
 
   const [events, setEvents] = useState<EventWithMeta[]>([]);
@@ -35,6 +35,7 @@ function AdminDashboardInner() {
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
   const [raceOpen, setRaceOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
 
@@ -121,9 +122,6 @@ function AdminDashboardInner() {
   };
 
   const handleResetDemo = async () => {
-    if (!window.confirm("Reset all events, teams, registrations, and alerts back to the initial fictional seed data?")) {
-      return;
-    }
     setResetting(true);
     try {
       const res = await fetch("/api/admin/reset-demo", { method: "POST" });
@@ -132,8 +130,12 @@ function AdminDashboardInner() {
         showToast(data?.error?.message ?? "Reset failed.", "error");
         return;
       }
-      showToast("Local demo data reset to initial seed state.", "success");
-      await loadData();
+      setResetOpen(false);
+      showToast(
+        data.summary ?? "Demo data reset to clean baseline state.",
+        "success"
+      );
+      await Promise.all([loadData(), refreshAuth()]);
     } finally {
       setResetting(false);
     }
@@ -145,7 +147,7 @@ function AdminDashboardInner() {
         <ShieldCheck className="mx-auto h-10 w-10 text-indigo-600" />
         <h1 className="mt-3 text-xl font-bold text-slate-900">Club Admin Access Required</h1>
         <p className="mt-1.5 text-sm text-slate-600">
-          Switch to the seeded Club Admin account (Club Organizer) to manage events, check-in desks,
+          Switch to the seeded Club Admin account (Niva Solis) to manage events, check-in desks,
           waitlist overrides, and the Concurrency Lab.
         </p>
         <div className="mt-5 flex flex-col gap-2">
@@ -153,7 +155,7 @@ function AdminDashboardInner() {
             type="button"
             onClick={async () => {
               await loginWithUserId(DEMO_ADMIN_ID);
-              showToast("Switched to Club Organizer (DEMO-A01)", "success");
+              showToast("Switched to Niva Solis (DEMO-A01)", "success");
             }}
             className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700"
           >
@@ -200,17 +202,15 @@ function AdminDashboardInner() {
             <Zap className="h-4 w-4" />
             Simulate Race Condition
           </button>
-          {storageMode === "local" && (
-            <button
-              type="button"
-              disabled={resetting}
-              onClick={handleResetDemo}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <RotateCcw className={`h-3.5 w-3.5 ${resetting ? "animate-spin" : ""}`} />
-              Reset Demo Data
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setResetOpen(true)}
+            disabled={resetting}
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:bg-stone-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
+          >
+            <RotateCcw className={`h-3.5 w-3.5 ${resetting ? "animate-spin" : ""}`} />
+            Reset Demo Data
+          </button>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
@@ -497,6 +497,76 @@ function AdminDashboardInner() {
         events={events}
         onCompleted={loadData}
       />
+
+      {/* Reset Demo Data Confirmation Modal */}
+      {resetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm Reset Demo Data"
+        >
+          <div className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl dark:bg-stone-900">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                  <RotateCcw className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
+                    Reset Demo Data?
+                  </h2>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    Restores the clean baseline hackathon dataset
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetOpen(false)}
+                className="rounded-full p-1 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="mt-4 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+              This will clear all current <strong>registrations</strong>, <strong>teams</strong>,{" "}
+              <strong>announcements</strong>, and <strong>notifications</strong>, reset all event seat
+              counters, and re-seed the 5 baseline demo events.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setResetOpen(false)}
+                className="min-h-[42px] rounded-xl border border-stone-200 px-4 text-xs font-semibold text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={handleResetDemo}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-rose-600 px-5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+              >
+                {resetting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Resetting...
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Confirm Reset
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

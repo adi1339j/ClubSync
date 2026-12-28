@@ -278,7 +278,14 @@ export const localStore = {
       locks: new Map(),
       otps: [],
     };
-    return { reset: true, events_count: snap.events.length, users_count: snap.users.length };
+    return {
+      reset: true,
+      mode: "local" as const,
+      events_count: snap.events.length,
+      users_count: snap.users.length,
+      registrations_count: snap.registrations.length,
+      summary: `Reset complete: restored ${snap.events.length} events, ${snap.teams.length} teams, ${snap.registrations.length} registrations, and ${snap.announcements.length} announcements.`,
+    };
   },
 
   async listUsers(): Promise<User[]> {
